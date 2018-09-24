@@ -83,3 +83,32 @@ HPL.out      output file name (if any)
 - `sudo raspi-config` and change the hostname in each pi (i have been using `raspberrypi-##` for the slave nodes and `raspberrypi-master` for the master node).
 - I also ran `ifconfig` on each pi and noted the `eth0` `inet` (IP) address.
 - Once we know the hostname and IP for every pi we can generate and distribute ssh-keys as described in the [tutorial](https://www.techworm.net/2018/03/learn-build-supercomputer-raspberry-pi-3-cluster.html) above.
+- `ssh` back to `raspberrypi-master` and enter the ip addresses on seperate lines in a file called `machinefile`
+```169.254.115.225
+169.254.186.206
+169.254.12.216
+169.254.56.18
+169.254.24.170
+```
+- Update the `HPL.dat` file so that `P`X`Q`=`num_nodes` and increase `Ns` to increase computational load.
+- Execute HPL across multiple nodes `mpiexec -f ~/machinefile -n 5 ./xhpl`
+
+## SLURM
+
+I'm just following Simon's SLURM tutorial from the other day.
+
+I had to add `cgroup.conf` to the `/etc/slurm-lnll` directory on all nodes running `slurmd`. My `cgroup.conf` is below:
+```CgroupAutomount=yes
+CgroupMountpoint=/cgroup
+ConstrainCores=yes
+AllowedRAMSpace=98.5
+```
+Also had to change the permissions for the `StateSaveLocation` specified in `slurm.conf` so that the `SlurmUser` (also specified in `slurm.conf`) could read/write. In my case this looked like `sudo chown slurm: /var/state/slurm`
+
+Found [this](https://slurm.schedmd.com/configurator.html) nice tool for creating `.conf` files.
+
+## SLURM Top
+
+Sweet command that monitor's useage across all nodes.
+
+## Voice Activation with Google Cloud's Voice API
